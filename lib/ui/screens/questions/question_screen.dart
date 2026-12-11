@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
- 
-class QuestionScreen extends StatelessWidget {
-  const QuestionScreen({super.key, required this.onAnswerSelected});
 
+import '../../../model/question.dart';
+
+class QuestionScreen extends StatelessWidget {
+  const QuestionScreen({
+    super.key,
+    required this.question,
+    required this.onAnswerSelected,
+  });
+
+  final Question question;
   final ValueChanged<String> onAnswerSelected;
 
   @override
@@ -12,20 +19,30 @@ class QuestionScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: 40),
+
           // Question title
-          Align(
-            child: Text(
-              "Fake Question",
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 25, color: Colors.white),
+          Text(
+            question.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 25,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 30),
 
-          // THIS NEEDS TO BE CHANGED WITH THE REAL ANSWERS
-          QuestionButton("Fake Answer 1", onTap: () => onAnswerSelected("Fake Answer 1")),
-          QuestionButton("Fake Answer 2", onTap: () => onAnswerSelected("Fake Answer 2")),
-          QuestionButton("Fake Answer 3", onTap: () => onAnswerSelected("Fake Answer 3")  ),
+          // Generate answer buttons
+          ...question.possibleAnswers.map(
+            (answer) => QuestionButton(
+              answer,
+              onTap: () {
+                onAnswerSelected(answer);
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -33,10 +50,14 @@ class QuestionScreen extends StatelessWidget {
 }
 
 class QuestionButton extends StatelessWidget {
-  const QuestionButton(this.title, {super.key, required this.onTap});
+  const QuestionButton(
+    this.title, {
+    super.key,
+    required this.onTap,
+  });
 
   final String title;
-  final void Function() onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -45,14 +66,20 @@ class QuestionButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 40),
+          padding: const EdgeInsets.symmetric(
+            vertical: 15,
+            horizontal: 40,
+          ),
           backgroundColor: Colors.blue[300],
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(40),
           ),
         ),
-        child: Text(title, textAlign: TextAlign.center),
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }
